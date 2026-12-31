@@ -1,0 +1,28 @@
+# FusionBrew Core Tap
+
+[Chinese](README_CN.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+
+Build and verify a v1 catalog of CLI formulas. Examples are test inputs, not published bottles.
+
+`make build` writes `dist/tap-index.json`. The initial catalog is empty by design: examples under `tests/` are not releases.
+
+## Local checks
+
+Requires Git, Make, Python 3.11+ with venv and pip.
+
+```sh
+make setup
+make check
+```
+
+Use `make lint`, `make test` or `make build` for individual stages. `make clean` removes generated output.
+
+## Delivery
+
+Pull requests and pushes to `main` run the checks. Tags matching `v*` repeat them and archive the build as a workflow artifact, not a public release.
+
+License: [Apache-2.0](LICENSE).
+
+## OHOS cross-build
+
+Set `OHOS_NDK_HOME` to the native SDK directory, install the Rust `aarch64-unknown-linux-ohos` target and run `bash scripts/build-ohos.sh /path/to/trusted/Cargo.toml` on a pinned source tree with a lockfile. Host-only CI does not verify device compatibility.
