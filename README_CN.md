@@ -4,6 +4,8 @@
 
 命令行工具清单、索引生成与鸿蒙交叉构建入口。样例不作为正式软件包发布。
 
+`make build` 根据 `formula/` 中的清单生成 `dist/tap-index.json`。
+
 ## 本地验证
 
 依赖：Git、Make、Python 3.11+ with venv and pip。
@@ -18,6 +20,19 @@ make check
 主分支和拉取请求执行检查。`v*` 标签通过验证后归档制品，不自动发布到生产环境。
 
 许可：[点击查看](LICENSE)。
+
+## 鸿蒙交叉构建
+
+设置 `OHOS_NDK_HOME` 为原生 SDK 目录，安装 Rust `aarch64-unknown-linux-ohos` target，并在已固定版本且含 lockfile 的源码树上运行 `bash scripts/build-ohos.sh /path/to/trusted/Cargo.toml`。主机 CI 不验证设备兼容性。
+
+`scripts/package_ohos.py` 打包独立准备的 ripgrep 14.1.1 构建输入。输入必须包含可执行 `rg`、上游许可文件、`licenses/dependency-notices.txt`，以及与固定上游 tag、tag object、commit 和 tree 一致的 `source.json`。已有候选输出不会被覆盖。`revision` 和许可汇总在输出前校验；写入失败时清理本次创建的文件和目录，修正后可直接重试。
+
+```sh
+.venv/bin/python scripts/package_ohos.py /path/to/build-input /path/to/candidate-tap \
+    --revision <tap-revision>
+```
+
+命令生成 OHOS 归档、来源记录和 `formula/ripgrep.toml`，随后可在候选 Tap 中运行 `scripts/build_index.py` 生成索引。Formula 摘要标识归档，索引条目摘要标识 Formula 原始字节。这是可复现与打包边界，不代表签名验证、法律再分发批准或设备验证。
 
 ## 工程规范
 
