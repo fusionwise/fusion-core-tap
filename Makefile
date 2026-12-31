@@ -6,6 +6,7 @@ setup:
 	.venv/bin/python -m pip install -r requirements-dev.txt
 
 lint:
+	python3 scripts/check_policy.py
 	python3 scripts/check_docs.py
 	.venv/bin/ruff check scripts tests
 	.venv/bin/ruff format --check scripts tests

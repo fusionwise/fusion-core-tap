@@ -26,3 +26,7 @@ License: [Apache-2.0](LICENSE).
 ## OHOS cross-build
 
 Set `OHOS_NDK_HOME` to the native SDK directory, install the Rust `aarch64-unknown-linux-ohos` target and run `bash scripts/build-ohos.sh /path/to/trusted/Cargo.toml` on a pinned source tree with a lockfile. Host-only CI does not verify device compatibility.
+
+## Engineering policy
+
+[Organization rules for contributors and agents](AGENTS.md) · [Review process](CONTRIBUTING.md)

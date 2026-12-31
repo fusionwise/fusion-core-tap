@@ -18,3 +18,7 @@ make check
 主分支和拉取请求执行检查。`v*` 标签通过验证后归档制品，不自动发布到生产环境。
 
 许可：[点击查看](LICENSE)。
+
+## 工程规范
+
+[成员与 Agent 统一规范](AGENTS.md) · [提交与评审流程](CONTRIBUTING.md)

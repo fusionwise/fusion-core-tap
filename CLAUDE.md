@@ -6,6 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Keep archive digests distinct from index entry digests. Add verified CLI manifests in formula/. The OHOS build helper requires an installed NDK and an explicit Rust source checkout.
 
+@AGENTS.md
+
 ## Verification
 
 - Prerequisites: Python 3.11+ with venv and pip. Run `make setup` first.
