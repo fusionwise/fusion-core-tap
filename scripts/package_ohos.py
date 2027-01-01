@@ -5,7 +5,9 @@ import os
 from pathlib import Path
 import re
 import tarfile
+import tomllib
 
+CARGO_SHA256 = "ebdf51de971758dad9515a54da04ecce611fc8a3affc85b89ed439036fe7f994"
 NAME = "ripgrep"
 VERSION = "14.1.1"
 TARGET = "aarch64-unknown-linux-ohos"
@@ -18,6 +20,33 @@ DIGESTS = {
 
 def regular_file(path):
     return path.is_file() and not path.is_symlink()
+
+
+def verified_metadata(cargo):
+    if not regular_file(cargo):
+        raise ValueError("Missing regular Cargo.toml")
+    raw = cargo.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != CARGO_SHA256:
+        raise ValueError("Cargo.toml does not match pinned ripgrep source")
+    manifest = tomllib.loads(raw.decode())
+    project = manifest["package"]
+    commands = [binary["name"] for binary in manifest["bin"]]
+    if (
+        project["name"] != NAME
+        or project["version"] != VERSION
+        or project["license"] != "Unlicense OR MIT"
+        or commands != ["rg"]
+    ):
+        raise ValueError("Unexpected ripgrep package metadata")
+    logging.info("Verified %s %s Cargo.toml metadata", NAME, VERSION)
+    return commands[0], project["license"]
+
+
+def formula_bytes(archive_digest, command, license_name):
+    return (
+        f'schema_version = 1\nname = "{NAME}"\nversion = "{VERSION}"\nsha256 = "{archive_digest}"\n'
+        f'command = "{command}"\nlicense = "{license_name}"\n'
+    ).encode()
 
 
 def package(source, tap, revision):
@@ -44,6 +73,7 @@ def package(source, tap, revision):
     notices = source / "licenses/dependency-notices.txt"
     if not regular_file(notices) or not notices.read_bytes().strip():
         raise ValueError("Missing third-party dependency notices")
+    command, license_name = verified_metadata(source / "Cargo.toml")
     artifact = tap / f"artifacts/{NAME}-{VERSION}-{TARGET}.tar.gz"
     manifest = tap / f"formula/{NAME}.toml"
     provenance_output = tap / f"artifacts/{NAME}-{VERSION}-{TARGET}.source.json"
@@ -81,9 +111,7 @@ def package(source, tap, revision):
                 with path.open("rb") as stream:
                     bundle.addfile(info, stream)
         archive_digest = hashlib.sha256(artifact.read_bytes()).hexdigest()
-        manifest_bytes = (
-            f'schema_version = 1\nname = "{NAME}"\nversion = "{VERSION}"\nsha256 = "{archive_digest}"\n'
-        ).encode()
+        manifest_bytes = formula_bytes(archive_digest, command, license_name)
         created_files.append(manifest)
         manifest.write_bytes(manifest_bytes)
         created_files.append(provenance_output)

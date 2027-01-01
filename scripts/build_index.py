@@ -28,6 +28,14 @@ def build(root, revision):
                 r"[0-9]+[.][0-9]+[.][0-9]+", data.get("version", "")
             ):
                 raise ValueError(f"Invalid archive digest or version: {path}")
+            for field, pattern in (
+                ("command", r"[a-zA-Z0-9][a-zA-Z0-9._+-]{0,127}"),
+                ("license", r"(?!.*[\x00-\x1f\x7f-\x9f\u2028\u2029])\S(?:.{0,254}\S)?"),
+            ):
+                if field in data and (
+                    not isinstance(data[field], str) or not re.fullmatch(pattern, data[field])
+                ):
+                    raise ValueError(f"Invalid {field} metadata: {path}")
             rel = path.relative_to(root).as_posix()
             entries.append({"rel_path": rel, "sha256": hashlib.sha256(raw).hexdigest()})
     return {"schema_version": 1, "tap_name": "core", "revision": revision, "entries": entries}
